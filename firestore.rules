@@ -44,7 +44,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     match /workers/{uid} {
-      allow read: if true;
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create, update: if signedIn() && request.auth.uid == uid && identityApproved(uid);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
