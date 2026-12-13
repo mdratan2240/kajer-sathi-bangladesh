@@ -27,10 +27,10 @@ jobs:
           fs.writeFileSync('/tmp/app-check.mjs', html.slice(start + startTag.length, end));
           NODE
           node --check /tmp/app-check.mjs
-      - name: Validate Firebase config template and manifest JSON
+      - name: Validate Firebase configuration and JSON
         run: |
           node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8')); JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'));"
-          grep -q 'PASTE_FIREBASE_WEB_API_KEY' firebase-config.js
-          grep -q 'PASTE_FIREBASE_APP_ID' firebase-config.js
+          ! grep -Eq 'PASTE_FIREBASE_|YOUR_' firebase-config.js
+          grep -q 'projectId: "kajer-sathi-bangladesh"' firebase-config.js
       - name: Check whitespace errors
         run: git diff --check
