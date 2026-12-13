@@ -35,7 +35,9 @@ service cloud.firestore {
         (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow create: if signedIn() && identityApproved(request.auth.uid) &&
         request.resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.status == 'published';
+        request.resource.data.status == 'published' &&
+        (request.resource.data.sector != 'সরকারি' || isAdmin()) &&
+        (request.resource.data.sector != 'সরকারি' || request.resource.data.sourceUrl.matches('https://.*'));
       allow update: if isAdmin() || (signedIn() && identityApproved(request.auth.uid) &&
         resource.data.ownerUid == request.auth.uid &&
         request.resource.data.ownerUid == resource.data.ownerUid);
