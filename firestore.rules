@@ -3,26 +3,47 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function identityApproved(uid) {
+      return exists(/databases/$(database)/documents/identityVerifications/$(uid)) &&
+        get(/databases/$(database)/documents/identityVerifications/$(uid)).data.status == 'approved';
+    }
     match /users/{uid} {
       allow read, create, update: if signedIn() && request.auth.uid == uid;
       allow delete: if isAdmin();
     }
+    match /identityVerifications/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.uid == uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.consent == true &&
+        request.resource.data.keys().hasOnly(['uid','documentType','documentNumber','storagePath','status','submittedAt','consent']) &&
+        request.resource.data.documentType in ['NID','BIRTH_REGISTRATION'] &&
+        request.resource.data.storagePath.matches('identity/' + uid + '/.*');
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewerUid']) &&
+        request.resource.data.status in ['approved','rejected'];
+      allow delete: if isAdmin();
+    }
     match /workers/{uid} {
       allow read: if true;
-      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && identityApproved(uid);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
     match /jobs/{jobId} {
       allow read: if resource.data.status == 'published' || isAdmin() ||
         (signedIn() && resource.data.ownerUid == request.auth.uid);
-      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid &&
+      allow create: if signedIn() && identityApproved(request.auth.uid) &&
+        request.resource.data.ownerUid == request.auth.uid &&
         request.resource.data.status == 'published';
-      allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid &&
+      allow update: if isAdmin() || (signedIn() && identityApproved(request.auth.uid) &&
+        resource.data.ownerUid == request.auth.uid &&
         request.resource.data.ownerUid == resource.data.ownerUid);
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
     match /applications/{applicationId} {
-      allow create: if signedIn() && request.resource.data.workerUid == request.auth.uid &&
+      allow create: if signedIn() && identityApproved(request.auth.uid) &&
+        request.resource.data.workerUid == request.auth.uid &&
         request.resource.data.status == 'pending';
       allow read: if isAdmin() || (signedIn() && resource.data.workerUid == request.auth.uid) ||
         (signedIn() && exists(/databases/$(database)/documents/jobs/$(resource.data.jobId)) &&
