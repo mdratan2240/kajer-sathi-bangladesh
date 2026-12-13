@@ -18,9 +18,13 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script type="module">([\\s\\S]*?)<\\/script>/g)];
-          if (scripts.length !== 1) throw new Error('Expected exactly one application module script');
-          fs.writeFileSync('/tmp/app-check.mjs', scripts[0][1]);
+          const startTag = '<script type="module">';
+          const start = html.indexOf(startTag);
+          const end = html.indexOf('</script>', start);
+          if (start < 0 || end < 0 || html.indexOf(startTag, start + 1) >= 0) {
+            throw new Error('Expected exactly one application module script');
+          }
+          fs.writeFileSync('/tmp/app-check.mjs', html.slice(start + startTag.length, end));
           NODE
           node --check /tmp/app-check.mjs
       - name: Validate Firebase config template and manifest JSON
