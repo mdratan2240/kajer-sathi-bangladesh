@@ -4,19 +4,32 @@
 
 ## Included
 - Email/password registration and login
-- Worker profile create/update
-- Job post and live published-job feed
-- Job applications
-- Owner/admin job moderation UI
-- Firestore security rules using Firebase Auth ownership and admin custom claims
+- Worker profile and job marketplace foundation
+- Mandatory identity-document submission (NID or birth registration)
+- Private Firebase Storage upload (maximum 5 MB; JPG, PNG, WEBP, PDF)
+- Admin-only identity-document review and approve/reject workflow
+- Marketplace actions are blocked until identity status is approved
+- Firestore and Storage security rules for identity-document privacy
+- Admin moderation UI using a trusted Firebase Auth custom claim
 
 ## Required Firebase setup (free Spark tier)
 1. In Firebase Console, enable **Authentication > Email/Password**.
 2. Create a **Cloud Firestore** database.
 3. Register/confirm the Web app in Project settings and copy its config to `firebase-config.js`.
-4. Publish `firestore.rules` in Firestore Rules.
-5. Give the trusted administrator the Firebase Auth custom claim `admin: true` using a trusted Admin SDK environment. Never grant admin from client-side JavaScript.
-6. Deploy this branch to static hosting after the above steps.
+4. Enable **Firebase Storage** and ensure the project's default bucket is configured.
+5. Publish `firestore.rules` in Firestore Rules and `storage.rules` in Storage Rules (or deploy both with Firebase CLI using `firebase.json`).
+6. Give the trusted administrator the Firebase Auth custom claim `admin: true` using a trusted Admin SDK environment. Never grant admin from client-side JavaScript.
+7. Deploy this branch to static hosting only after the rules are published and verified.
+
+## Identity verification safeguards
+- Identity files are private; only a signed-in trusted admin can read them.
+- The user can submit their own document and read only their own verification status.
+- Users cannot approve themselves or change their status.
+- Only an approved account can create/update worker profiles, publish jobs, or apply.
+- Rejected applications may be resubmitted.
+- Never place identity images, document numbers, or public download URLs in public profiles.
+- A manual admin review is not equivalent to checking a government database. Do not claim government-backed verification unless an authorized official verification service is integrated.
+- Define and publish a retention/deletion policy and limit admin access before collecting real identity documents.
 
 ## Important
-This repository branch is not a completed production deployment. Firebase project configuration, Authentication/Firestore enablement, security-rule publication, admin claim assignment, and end-to-end tests must be completed before public launch. No secrets or passwords belong in this repository.
+This repository branch is not a completed production deployment. Firebase configuration, Authentication/Firestore/Storage enablement, security-rule publication, admin claim assignment, and end-to-end security tests remain required before launch. No secrets or passwords belong in this repository.
