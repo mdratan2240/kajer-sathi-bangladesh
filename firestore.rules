@@ -12,7 +12,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     match /identityVerifications/{uid} {
-      allow create: if signedIn() && request.auth.uid == uid &&
+      allow create, update: if signedIn() && request.auth.uid == uid && ( !exists(/databases/$(database)/documents/identityVerifications/$(uid)) || resource.data.status == 'rejected' ) &&
         request.resource.data.uid == uid &&
         request.resource.data.status == 'pending' &&
         request.resource.data.consent == true &&
@@ -22,7 +22,7 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow update: if isAdmin() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewerUid']) &&
-        request.resource.data.status in ['approved','rejected'];
+        request.resource.data.status in ['approved','rejected'] && request.resource.data.reviewerUid == request.auth.uid;
       allow delete: if isAdmin();
     }
     match /workers/{uid} {
