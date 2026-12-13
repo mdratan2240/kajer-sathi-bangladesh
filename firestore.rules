@@ -8,7 +8,15 @@ service cloud.firestore {
         get(/databases/$(database)/documents/identityVerifications/$(uid)).data.status == 'approved';
     }
     match /users/{uid} {
-      allow read, create, update: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && request.auth.uid == uid || isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['name','email','createdAt']) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.name is string;
+      allow update: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email']) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.name is string;
       allow delete: if isAdmin();
     }
     match /identityVerifications/{uid} {
