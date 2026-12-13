@@ -12,17 +12,27 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     match /identityVerifications/{uid} {
-      allow create, update: if signedIn() && request.auth.uid == uid && ( !exists(/databases/$(database)/documents/identityVerifications/$(uid)) || resource.data.status == 'rejected' ) &&
+      allow create: if signedIn() && request.auth.uid == uid &&
+        !exists(/databases/$(database)/documents/identityVerifications/$(uid)) &&
         request.resource.data.uid == uid &&
         request.resource.data.status == 'pending' &&
         request.resource.data.consent == true &&
-        request.resource.data.keys().hasOnly(['uid','documentType','documentNumber','storagePath','status','submittedAt','consent']) &&
+        request.resource.data.keys().hasOnly(['uid','documentType','storagePath','status','submittedAt','consent']) &&
         request.resource.data.documentType in ['NID','BIRTH_REGISTRATION'] &&
         request.resource.data.storagePath.matches('identity/' + uid + '/.*');
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow update: if isAdmin() &&
+      allow update: if (signedIn() && request.auth.uid == uid &&
+        resource.data.status == 'rejected' &&
+        request.resource.data.uid == uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.consent == true &&
+        request.resource.data.keys().hasOnly(['uid','documentType','storagePath','status','submittedAt','consent']) &&
+        request.resource.data.documentType in ['NID','BIRTH_REGISTRATION'] &&
+        request.resource.data.storagePath.matches('identity/' + uid + '/.*')) ||
+        (isAdmin() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewerUid']) &&
-        request.resource.data.status in ['approved','rejected'] && request.resource.data.reviewerUid == request.auth.uid;
+        request.resource.data.status in ['approved','rejected'] &&
+        request.resource.data.reviewerUid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow delete: if isAdmin();
     }
     match /workers/{uid} {
@@ -38,22 +48,32 @@ service cloud.firestore {
         request.resource.data.status == 'published' &&
         (request.resource.data.sector != 'সরকারি' || isAdmin()) &&
         (request.resource.data.sector != 'সরকারি' || request.resource.data.sourceUrl.matches('https://.*'));
-      allow update: if isAdmin() || (signedIn() && identityApproved(request.auth.uid) &&
+      allow update: if isAdmin() ||
+        (signedIn() && identityApproved(request.auth.uid) &&
         resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.ownerUid == resource.data.ownerUid);
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status == 'closed');
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
     match /applications/{applicationId} {
       allow create: if signedIn() && identityApproved(request.auth.uid) &&
         request.resource.data.workerUid == request.auth.uid &&
-        request.resource.data.status == 'pending';
-      allow read: if isAdmin() || (signedIn() && resource.data.workerUid == request.auth.uid) ||
+        request.resource.data.status == 'pending' &&
+        exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)) &&
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'published' &&
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.ownerUid != request.auth.uid;
+      allow read: if isAdmin() ||
+        (signedIn() && resource.data.workerUid == request.auth.uid) ||
         (signedIn() && exists(/databases/$(database)/documents/jobs/$(resource.data.jobId)) &&
           get(/databases/$(database)/documents/jobs/$(resource.data.jobId)).data.ownerUid == request.auth.uid);
-      allow update: if isAdmin() || (signedIn() &&
+      allow update: if isAdmin() ||
+        (signedIn() &&
         exists(/databases/$(database)/documents/jobs/$(resource.data.jobId)) &&
-        get(/databases/$(database)/documents/jobs/$(resource.data.jobId)).data.ownerUid == request.auth.uid);
-      allow delete: if isAdmin() || (signedIn() && resource.data.workerUid == request.auth.uid);
+        get(/databases/$(database)/documents/jobs/$(resource.data.jobId)).data.ownerUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','hiredAt']) &&
+        request.resource.data.status in ['hired','shortlisted','rejected']);
+      allow delete: if isAdmin();
     }
   }
 }
