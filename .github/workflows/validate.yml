@@ -1,0 +1,36 @@
+name: Validate marketplace app
+on:
+  pull_request:
+  push:
+    branches: [main, build/full-app-foundation]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript module syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const startTag = '<script type="module">';
+          const start = html.indexOf(startTag);
+          const end = html.indexOf('</script>', start);
+          if (start < 0 || end < 0 || html.indexOf(startTag, start + 1) >= 0) {
+            throw new Error('Expected exactly one application module script');
+          }
+          fs.writeFileSync('/tmp/app-check.mjs', html.slice(start + startTag.length, end));
+          NODE
+          node --check /tmp/app-check.mjs
+      - name: Validate Firebase configuration and JSON
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8')); JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'));"
+          ! grep -Eq 'PASTE_FIREBASE_|YOUR_' firebase-config.js
+          grep -q 'projectId: "kajer-sathi-bangladesh"' firebase-config.js
+      - name: Check whitespace errors
+        run: git diff --check

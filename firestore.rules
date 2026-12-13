@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function identityApproved(uid) {
+      return exists(/databases/$(database)/documents/identityVerifications/$(uid)) &&
+        get(/databases/$(database)/documents/identityVerifications/$(uid)).data.status == 'approved';
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid || isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['name','email','createdAt']) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.name is string;
+      allow update: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email']) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.name is string;
+      allow delete: if isAdmin();
+    }
+    match /identityVerifications/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid &&
+        !exists(/databases/$(database)/documents/identityVerifications/$(uid)) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.consent == true &&
+        request.resource.data.keys().hasOnly(['uid','documentType','storagePath','status','submittedAt','consent']) &&
+        request.resource.data.documentType in ['NID','BIRTH_REGISTRATION'] &&
+        request.resource.data.storagePath.matches('identity/' + uid + '/.*');
+      allow update: if (signedIn() && request.auth.uid == uid &&
+        resource.data.status == 'rejected' &&
+        request.resource.data.uid == uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.consent == true &&
+        request.resource.data.keys().hasOnly(['uid','documentType','storagePath','status','submittedAt','consent']) &&
+        request.resource.data.documentType in ['NID','BIRTH_REGISTRATION'] &&
+        request.resource.data.storagePath.matches('identity/' + uid + '/.*')) ||
+        (isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewerUid']) &&
+        request.resource.data.status in ['approved','rejected'] &&
+        request.resource.data.reviewerUid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+    match /workers/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid && identityApproved(uid);
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /jobs/{jobId} {
+      allow read: if resource.data.status == 'published' || isAdmin() ||
+        (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && identityApproved(request.auth.uid) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.status == 'published' &&
+        (request.resource.data.sector != 'সরকারি' || isAdmin()) &&
+        (request.resource.data.sector != 'সরকারি' || request.resource.data.sourceUrl.matches('https://.*'));
+      allow update: if isAdmin() ||
+        (signedIn() && identityApproved(request.auth.uid) &&
+        resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status == 'closed');
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+    match /applications/{applicationId} {
+      allow create: if signedIn() && identityApproved(request.auth.uid) &&
+        request.resource.data.workerUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)) &&
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'published' &&
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.ownerUid != request.auth.uid;
+      allow read: if isAdmin() ||
+        (signedIn() && resource.data.workerUid == request.auth.uid) ||
+        (signedIn() && exists(/databases/$(database)/documents/jobs/$(resource.data.jobId)) &&
+          get(/databases/$(database)/documents/jobs/$(resource.data.jobId)).data.ownerUid == request.auth.uid);
+      allow update: if isAdmin() ||
+        (signedIn() &&
+        exists(/databases/$(database)/documents/jobs/$(resource.data.jobId)) &&
+        get(/databases/$(database)/documents/jobs/$(resource.data.jobId)).data.ownerUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','hiredAt']) &&
+        request.resource.data.status in ['hired','shortlisted','rejected']);
+      allow delete: if isAdmin();
+    }
+  }
+}
