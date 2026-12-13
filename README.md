@@ -4,7 +4,9 @@
 
 ## Included
 - Email/password registration and login
-- Worker profile and job marketplace foundation
+- Worker profiles, daily/contract work, company/private-sector job posting and applicant management
+- Government job section with admin-only publishing and official circular source links
+- Employer dashboard to review applicants and mark a candidate as hired
 - Mandatory identity-document submission (NID or birth registration)
 - Private Firebase Storage upload (maximum 5 MB; JPG, PNG, WEBP, PDF)
 - Admin-only identity-document review and approve/reject workflow
@@ -20,6 +22,11 @@
 5. Publish `firestore.rules` in Firestore Rules and `storage.rules` in Storage Rules (or deploy both with Firebase CLI using `firebase.json`).
 6. Give the trusted administrator the Firebase Auth custom claim `admin: true` using a trusted Admin SDK environment. Never grant admin from client-side JavaScript.
 7. Deploy this branch to static hosting only after the rules are published and verified.
+
+## Job and recruitment safeguards
+- Company/private employers can post vacancies with organization name, work mode, location, pay and application deadline.
+- Applicants can apply and the job owner can review applications and mark a candidate as hired.
+- Government vacancies must be published by a trusted admin and include an HTTPS official notice link. The app does not scrape or independently verify government vacancies; admins must confirm each notice against the issuing authority before publishing.
 
 ## Identity verification safeguards
 - Identity files are private; only a signed-in trusted admin can read them.
