@@ -20,7 +20,8 @@
       "package.json",
       "package-lock.json",
       "tests/**",
-      ".github/**"
+      ".github/**",
+      "firestore.indexes.json"
     ],
     "headers": [
       {
