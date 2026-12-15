@@ -141,6 +141,6 @@ describe('Cloud Storage Security Rules', () => {
     });
     const admin = env.authenticatedContext('admin', { admin: true }).storage();
     const bytes = await assertSucceeds(getBytes(ref(admin, 'identity/worker/id.png')));
-    assert.equal(bytes.length, 2);
+    assert.equal(bytes.byteLength, 2);
   });
 });
