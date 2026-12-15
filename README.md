@@ -19,9 +19,10 @@
 2. Create a **Cloud Firestore** database.
 3. Register/confirm the Web app in Project settings and copy its config to `firebase-config.js`.
 4. Enable **Firebase Storage** and ensure the project's default bucket is configured.
-5. Publish `firestore.rules` in Firestore Rules and `storage.rules` in Storage Rules (or deploy both with Firebase CLI using `firebase.json`).
+5. Confirm Firebase Authentication Email/Password is enabled, Firestore exists, and Storage is enabled with the bucket shown in `firebase-config.js`.
 6. Give the trusted administrator the Firebase Auth custom claim `admin: true` using a trusted Admin SDK environment. Never grant admin from client-side JavaScript.
-7. Deploy this branch to static hosting only after the rules are published and verified.
+7. From a trusted computer with Node.js installed, run `npm install`, `npx firebase login`, then `npm run deploy`. This publishes Hosting plus Firestore and Storage rules to the project in `.firebaserc`.
+8. Before collecting real identity documents, publish a privacy/retention policy, restrict admin access, and test document review and deletion. Do not collect real identity documents until these controls are in place.
 
 ## Job and recruitment safeguards
 - Company/private employers can post vacancies with organization name, work mode, location, pay and application deadline.
