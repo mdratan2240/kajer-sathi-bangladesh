@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "mocha --timeout 30000 tests/*.test.mjs"
+    "test": "mocha --timeout 30000 tests/*.test.mjs",
+    "deploy": "firebase deploy --only hosting,firestore:rules,storage"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "3.0.4",
