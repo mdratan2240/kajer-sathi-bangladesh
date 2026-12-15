@@ -1,0 +1,14 @@
+{
+  "name": "kajer-sathi-bangladesh",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "mocha --timeout 30000 tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.14.1",
+    "firebase-tools": "13.29.2",
+    "mocha": "10.7.3"
+  }
+}
