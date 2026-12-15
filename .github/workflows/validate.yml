@@ -29,7 +29,15 @@ jobs:
           node --check /tmp/app-check.mjs
       - name: Validate Firebase configuration and JSON
         run: |
-          node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8')); JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'));"
+          node - <<'NODE'
+          const fs = require('fs');
+          const firebase = JSON.parse(fs.readFileSync('firebase.json','utf8'));
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+          const alias = JSON.parse(fs.readFileSync('.firebaserc','utf8'));
+          if (firebase.hosting?.public !== '.' || !firebase.hosting.ignore.includes('firestore.rules') || !firebase.hosting.ignore.includes('storage.rules')) throw new Error('Firebase Hosting must publish the app shell and exclude security rules');
+          if (alias.projects?.default !== 'kajer-sathi-bangladesh') throw new Error('Wrong Firebase project alias');
+          if (!fs.existsSync('firebase-config.js') || !fs.existsSync('sw.js') || !manifest.name) throw new Error('Missing PWA app shell file');
+          NODE
           ! grep -Eq 'PASTE_FIREBASE_|YOUR_' firebase-config.js
           grep -q 'projectId: "kajer-sathi-bangladesh"' firebase-config.js
       - name: Check whitespace errors
