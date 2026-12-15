@@ -51,18 +51,56 @@ service cloud.firestore {
     match /jobs/{jobId} {
       allow read: if resource.data.status == 'published' || isAdmin() ||
         (signedIn() && resource.data.ownerUid == request.auth.uid);
-      allow create: if signedIn() && identityApproved(request.auth.uid) &&
+      allow create: if signedIn() &&
         request.resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.status == 'published' &&
-        (request.resource.data.sector != 'সরকারি' || isAdmin()) &&
-        (request.resource.data.sector != 'সরকারি' || request.resource.data.sourceUrl.matches('https://.*'));
-      allow update: if isAdmin() ||
+        ((request.resource.data.sector == 'সরকারি' && isAdmin() &&
+          request.resource.data.status == 'published' &&
+          request.resource.data.paymentStatus == 'not_required' &&
+          request.resource.data.feeAmount == 0 &&
+          request.resource.data.sourceUrl is string &&
+          request.resource.data.sourceUrl.matches('https://.*')) ||
+         (request.resource.data.sector != 'সরকারি' &&
+          identityApproved(request.auth.uid) &&
+          request.resource.data.status == 'pending_payment' &&
+          request.resource.data.paymentStatus == 'pending' &&
+          request.resource.data.feeAmount in [100,300] &&
+          request.resource.data.listingPlan in ['standard','featured']));
+      allow update: if
+        (isAdmin() &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','publishedAt','receiptNo']) &&
+         ((request.resource.data.status == 'published' && request.resource.data.paymentStatus == 'paid' &&
+           request.resource.data.receiptNo is string) ||
+          (request.resource.data.status == 'payment_rejected' && request.resource.data.paymentStatus == 'rejected'))) ||
         (signedIn() && identityApproved(request.auth.uid) &&
-        resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.ownerUid == resource.data.ownerUid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
-        request.resource.data.status == 'closed');
+         resource.data.ownerUid == request.auth.uid &&
+         request.resource.data.ownerUid == resource.data.ownerUid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+         request.resource.data.status == 'closed');
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+    match /paymentSubmissions/{paymentId} {
+      allow create: if signedIn() &&
+        request.resource.data.employerUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.amount in [100,300] &&
+        request.resource.data.currency == 'BDT' &&
+        request.resource.data.keys().hasOnly(['paymentMethod','transactionRef','note','jobId','employerUid','amount','plan','currency','status','createdAt']) &&
+        exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)) &&
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.ownerUid == request.auth.uid &&
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'pending_payment' &&
+        request.resource.data.amount == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.feeAmount &&
+        request.resource.data.plan == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.listingPlan;
+      allow read: if isAdmin() || (signedIn() && resource.data.employerUid == request.auth.uid);
+      allow update: if isAdmin() && resource.data.status == 'pending' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','verifiedAt','verifiedBy']) &&
+        request.resource.data.status in ['verified','rejected'] &&
+        request.resource.data.verifiedBy == request.auth.uid;
+      allow delete: if false;
+    }
+    match /paymentReceipts/{receiptId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.employerUid == request.auth.uid);
+      allow create: if isAdmin();
+      allow update, delete: if false;
     }
     match /applications/{applicationId} {
       allow create: if signedIn() && identityApproved(request.auth.uid) &&

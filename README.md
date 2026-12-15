@@ -19,9 +19,10 @@
 2. Create a **Cloud Firestore** database.
 3. Register/confirm the Web app in Project settings and copy its config to `firebase-config.js`.
 4. Enable **Firebase Storage** and ensure the project's default bucket is configured.
-5. Publish `firestore.rules` in Firestore Rules and `storage.rules` in Storage Rules (or deploy both with Firebase CLI using `firebase.json`).
+5. Confirm Firebase Authentication Email/Password is enabled, Firestore exists, and Storage is enabled with the bucket shown in `firebase-config.js`.
 6. Give the trusted administrator the Firebase Auth custom claim `admin: true` using a trusted Admin SDK environment. Never grant admin from client-side JavaScript.
-7. Deploy this branch to static hosting only after the rules are published and verified.
+7. From a trusted computer with Node.js installed, run `npm install`, `npx firebase login`, then `npm run deploy`. This publishes Hosting, Firestore rules/indexes, and Storage rules to the project in `.firebaserc`.
+8. Before collecting real identity documents, publish a privacy/retention policy, restrict admin access, and test document review and deletion. Do not collect real identity documents until these controls are in place.
 
 ## Job and recruitment safeguards
 - Company/private employers can post vacancies with organization name, work mode, location, pay and application deadline.
@@ -40,3 +41,14 @@
 
 ## Important
 This repository branch is not a completed production deployment. Firebase configuration, Authentication/Firestore/Storage enablement, security-rule publication, admin claim assignment, and end-to-end security tests remain required before launch. No secrets or passwords belong in this repository.
+
+
+## Employer-funded revenue model
+
+- Worker and job-seeker registration, profiles, and applications remain free.
+- Proposed employer prices: Standard vacancy BDT 100; Featured vacancy BDT 300; Company monthly plan BDT 1,000. These are draft prices and must be configurable before launch.
+- The app now creates non-government employer vacancies as `pending_payment`; they are not publicly listed until an authorized admin verifies the submitted transaction reference.
+- The admin panel can approve/reject a payment submission. Approval records a BDT payment receipt and publishes the associated vacancy; employers can view their payment history and receipt number.
+- Government vacancy notices remain free and admin-published only, with an official HTTPS source.
+- This is manual payment-reference review only: no gateway, merchant integration, payment collection, or automatic payment confirmation is connected. Do not instruct employers to pay until official payment instructions and refund/support terms are configured and tested. Before collecting money, configure a compliant Bangladesh merchant account and gateway, publish refund/support terms, and complete end-to-end payment and security tests.
+- The monthly package requires subscription entitlements and usage limits to be implemented before it can be sold as a recurring subscription.
