@@ -46,7 +46,8 @@ This repository branch is not a completed production deployment. Firebase config
 
 - Worker and job-seeker registration, profiles, and applications remain free.
 - Proposed employer prices: Standard vacancy BDT 100; Featured vacancy BDT 300; Company monthly plan BDT 1,000. These are draft prices and must be configurable before launch.
-- Non-government employer listings must remain unpublished until payment is verified by an authorized admin.
+- The app now creates non-government employer vacancies as `pending_payment`; they are not publicly listed until an authorized admin verifies the submitted transaction reference.
+- The admin panel can approve/reject a payment submission. Approval records a BDT payment receipt and publishes the associated vacancy; employers can view their payment history and receipt number.
 - Government vacancy notices remain free and admin-published only, with an official HTTPS source.
-- No payment gateway is connected in this phase. Before collecting money, configure a compliant Bangladesh merchant account and gateway, publish refund/support terms, and complete end-to-end payment and security tests.
+- This is manual payment-reference review only: no gateway, merchant integration, payment collection, or automatic payment confirmation is connected. Do not instruct employers to pay until official payment instructions and refund/support terms are configured and tested. Before collecting money, configure a compliant Bangladesh merchant account and gateway, publish refund/support terms, and complete end-to-end payment and security tests.
 - The monthly package requires subscription entitlements and usage limits to be implemented before it can be sold as a recurring subscription.
