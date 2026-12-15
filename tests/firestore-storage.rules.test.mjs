@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert';
 import {
   initializeTestEnvironment, assertSucceeds, assertFails
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, addDoc, collection, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, addDoc, collection, updateDoc, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
 const projectId = 'demo-kajer-sathi';
@@ -108,8 +108,7 @@ describe('Firestore Security Rules', () => {
       receiptNo: 'KS-IMMUTABLE', employerUid: 'employer', amount: 100, currency: 'BDT'
     }));
     await assertFails(updateDoc(doc(adminDb, 'paymentReceipts', 'KS-IMMUTABLE'), { amount: 300 }));
-    await assertFails(env.authenticatedContext('admin', { admin: true }).firestore()
-      .delete(doc(adminDb, 'paymentReceipts', 'KS-IMMUTABLE')));
+    await assertFails(deleteDoc(doc(adminDb, 'paymentReceipts', 'KS-IMMUTABLE')));
   });
 
   it('requires a payment submission to match the employer-owned pending vacancy', async () => {
