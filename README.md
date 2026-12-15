@@ -40,3 +40,13 @@
 
 ## Important
 This repository branch is not a completed production deployment. Firebase configuration, Authentication/Firestore/Storage enablement, security-rule publication, admin claim assignment, and end-to-end security tests remain required before launch. No secrets or passwords belong in this repository.
+
+
+## Employer-funded revenue model
+
+- Worker and job-seeker registration, profiles, and applications remain free.
+- Proposed employer prices: Standard vacancy BDT 100; Featured vacancy BDT 300; Company monthly plan BDT 1,000. These are draft prices and must be configurable before launch.
+- Non-government employer listings must remain unpublished until payment is verified by an authorized admin.
+- Government vacancy notices remain free and admin-published only, with an official HTTPS source.
+- No payment gateway is connected in this phase. Before collecting money, configure a compliant Bangladesh merchant account and gateway, publish refund/support terms, and complete end-to-end payment and security tests.
+- The monthly package requires subscription entitlements and usage limits to be implemented before it can be sold as a recurring subscription.
