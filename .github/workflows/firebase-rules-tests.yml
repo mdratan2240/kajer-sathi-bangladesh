@@ -21,6 +21,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --package-lock-only
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npx firebase emulators:exec --project demo-kajer-sathi --only firestore,storage "npm test"
