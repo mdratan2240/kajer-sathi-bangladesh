@@ -73,6 +73,45 @@ describe('Firestore Security Rules', () => {
     }));
   });
 
+  it('allows an admin to publish a free government notice without identity verification', async () => {
+    const adminDb = env.authenticatedContext('admin', { admin: true }).firestore();
+    await assertSucceeds(setDoc(doc(adminDb, 'jobs', 'gov-1'), {
+      ownerUid: 'admin', sector: 'সরকারি', status: 'published',
+      paymentStatus: 'not_required', feeAmount: 0,
+      sourceUrl: 'https://example.gov.bd/circular'
+    }));
+    const normalDb = env.authenticatedContext('ordinary-user').firestore();
+    await assertFails(setDoc(doc(normalDb, 'jobs', 'gov-2'), {
+      ownerUid: 'ordinary-user', sector: 'সরকারি', status: 'published',
+      paymentStatus: 'not_required', feeAmount: 0,
+      sourceUrl: 'https://example.gov.bd/circular'
+    }));
+  });
+
+  it('blocks admins from arbitrary job edits and only permits defined payment transitions', async () => {
+    await env.withSecurityRulesDisabled(async ctx => {
+      await setDoc(doc(ctx.firestore(), 'jobs', 'job-admin-check'), {
+        ownerUid: 'employer', status: 'pending_payment', paymentStatus: 'pending',
+        feeAmount: 100, listingPlan: 'standard', title: 'Original'
+      });
+    });
+    const adminDb = env.authenticatedContext('admin', { admin: true }).firestore();
+    await assertFails(updateDoc(doc(adminDb, 'jobs', 'job-admin-check'), { title: 'Tampered' }));
+    await assertSucceeds(updateDoc(doc(adminDb, 'jobs', 'job-admin-check'), {
+      status: 'payment_rejected', paymentStatus: 'rejected'
+    }));
+  });
+
+  it('makes issued payment receipts immutable', async () => {
+    const adminDb = env.authenticatedContext('admin', { admin: true }).firestore();
+    await assertSucceeds(setDoc(doc(adminDb, 'paymentReceipts', 'KS-IMMUTABLE'), {
+      receiptNo: 'KS-IMMUTABLE', employerUid: 'employer', amount: 100, currency: 'BDT'
+    }));
+    await assertFails(updateDoc(doc(adminDb, 'paymentReceipts', 'KS-IMMUTABLE'), { amount: 300 }));
+    await assertFails(env.authenticatedContext('admin', { admin: true }).firestore()
+      .delete(doc(adminDb, 'paymentReceipts', 'KS-IMMUTABLE')));
+  });
+
   it('requires a payment submission to match the employer-owned pending vacancy', async () => {
     await approveIdentity('employer');
     const db = env.authenticatedContext('employer', { email: 'e@example.com' }).firestore();
