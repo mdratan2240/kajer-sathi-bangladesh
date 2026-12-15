@@ -80,7 +80,9 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['paymentMethod','transactionRef','note','jobId','employerUid','amount','plan','currency','status','createdAt']) &&
         exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)) &&
         get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.ownerUid == request.auth.uid &&
-        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'pending_payment';
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'pending_payment' &&
+        request.resource.data.amount == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.feeAmount &&
+        request.resource.data.plan == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.listingPlan;
       allow read: if isAdmin() || (signedIn() && resource.data.employerUid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
