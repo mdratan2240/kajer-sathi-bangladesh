@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert';
 import {
   initializeTestEnvironment, assertSucceeds, assertFails
 } from '@firebase/rules-unit-testing';
-import { doc, setDoc, addDoc, collection, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, addDoc, collection, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
 const projectId = 'demo-kajer-sathi';
@@ -38,8 +38,8 @@ async function seedPublishedJob(ownerUid='employer') {
 
 describe('Firestore Security Rules', () => {
   it('blocks unauthenticated access to private user records', async () => {
-    await assertFails(env.unauthenticatedContext().firestore()
-      .get(doc(env.unauthenticatedContext().firestore(), 'users', 'u1')));
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'users', 'u1')));
   });
 
   it('allows users to create only their own basic profile', async () => {
