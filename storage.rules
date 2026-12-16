@@ -1,15 +1,7 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    match /identity/{uid}/{fileName} {
-      allow create: if request.auth != null &&
-        request.auth.uid == uid &&
-        request.resource.size <= 5 * 1024 * 1024 &&
-        request.resource.contentType.matches('(image/jpeg|image/png|image/webp|application/pdf)');
-      allow read: if request.auth != null && request.auth.token.admin == true;
-      allow update: if false;
-      allow delete: if request.auth != null &&
-        (request.auth.uid == uid || request.auth.token.admin == true);
-    }
+    // Storage is intentionally unused on the free Spark deployment. Deny every read/write.
+    match /{allPaths=**} { allow read, write: if false; }
   }
 }
