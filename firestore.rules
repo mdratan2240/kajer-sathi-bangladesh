@@ -3,10 +3,6 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.admin == true; }
-    function identityApproved(uid) {
-      return exists(/databases/$(database)/documents/identityVerifications/$(uid)) &&
-        get(/databases/$(database)/documents/identityVerifications/$(uid)).data.status == 'approved';
-    }
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid || isAdmin();
       allow create: if signedIn() && request.auth.uid == uid &&
@@ -19,33 +15,9 @@ service cloud.firestore {
         request.resource.data.name is string;
       allow delete: if isAdmin();
     }
-    match /identityVerifications/{uid} {
-      allow create: if signedIn() && request.auth.uid == uid &&
-        !exists(/databases/$(database)/documents/identityVerifications/$(uid)) &&
-        request.resource.data.uid == uid &&
-        request.resource.data.status == 'pending' &&
-        request.resource.data.consent == true &&
-        request.resource.data.keys().hasOnly(['uid','documentType','storagePath','status','submittedAt','consent']) &&
-        request.resource.data.documentType in ['NID','BIRTH_REGISTRATION'] &&
-        request.resource.data.storagePath.matches('identity/' + uid + '/.*');
-      allow update: if (signedIn() && request.auth.uid == uid &&
-        resource.data.status == 'rejected' &&
-        request.resource.data.uid == uid &&
-        request.resource.data.status == 'pending' &&
-        request.resource.data.consent == true &&
-        request.resource.data.keys().hasOnly(['uid','documentType','storagePath','status','submittedAt','consent']) &&
-        request.resource.data.documentType in ['NID','BIRTH_REGISTRATION'] &&
-        request.resource.data.storagePath.matches('identity/' + uid + '/.*')) ||
-        (isAdmin() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewerUid']) &&
-        request.resource.data.status in ['approved','rejected'] &&
-        request.resource.data.reviewerUid == request.auth.uid);
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow delete: if isAdmin();
-    }
     match /workers/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if signedIn() && request.auth.uid == uid && identityApproved(uid);
+      allow create, update: if signedIn() && request.auth.uid == uid;
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
     match /jobs/{jobId} {
@@ -60,7 +32,6 @@ service cloud.firestore {
           request.resource.data.sourceUrl is string &&
           request.resource.data.sourceUrl.matches('https://.*')) ||
          (request.resource.data.sector != 'সরকারি' &&
-          identityApproved(request.auth.uid) &&
           request.resource.data.status == 'pending_payment' &&
           request.resource.data.paymentStatus == 'pending' &&
           request.resource.data.feeAmount in [100,300] &&
@@ -71,7 +42,7 @@ service cloud.firestore {
          ((request.resource.data.status == 'published' && request.resource.data.paymentStatus == 'paid' &&
            request.resource.data.receiptNo is string) ||
           (request.resource.data.status == 'payment_rejected' && request.resource.data.paymentStatus == 'rejected'))) ||
-        (signedIn() && identityApproved(request.auth.uid) &&
+        (signedIn() &&
          resource.data.ownerUid == request.auth.uid &&
          request.resource.data.ownerUid == resource.data.ownerUid &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
@@ -103,7 +74,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     match /applications/{applicationId} {
-      allow create: if signedIn() && identityApproved(request.auth.uid) &&
+      allow create: if signedIn() &&
         request.resource.data.workerUid == request.auth.uid &&
         request.resource.data.status == 'pending' &&
         exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)) &&
