@@ -1,1 +1,19 @@
-{"name":"কাজের সাথী বাংলাদেশ","short_name":"কাজের সাথী","start_url":"./","display":"standalone","background_color":"#f5f8f6","theme_color":"#0b5c45","lang":"bn"}
+{
+  "name": "কাজের সাথী বাংলাদেশ",
+  "short_name": "কাজের সাথী",
+  "description": "বাংলাদেশে কাজ খুঁজুন ও কাজের সুযোগ দিন",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8f6",
+  "theme_color": "#075b45",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
