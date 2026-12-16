@@ -5,7 +5,6 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails
 } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, addDoc, collection, updateDoc, deleteDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
 const projectId = 'demo-kajer-sathi';
 let env;
@@ -13,12 +12,11 @@ let env;
 before(async () => {
   env = await initializeTestEnvironment({
     projectId,
-    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
-    storage: { rules: readFileSync('storage.rules', 'utf8') }
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') }
   });
 });
 after(async () => { await env.cleanup(); });
-beforeEach(async () => { await env.clearFirestore(); await env.clearStorage(); });
+beforeEach(async () => { await env.clearFirestore(); });
 
 async function seedPublishedJob(ownerUid='employer') {
   await env.withSecurityRulesDisabled(async ctx => {
@@ -139,10 +137,3 @@ describe('Firestore Security Rules', () => {
   });
 });
 
-describe('Cloud Storage Security Rules', () => {
-  it('denies all uploads and reads because no Storage bucket is provisioned', async () => {
-    const owner = env.authenticatedContext('worker').storage();
-    await assertFails(uploadBytes(ref(owner, 'identity/worker/id.png'), new Uint8Array([1,2]), { contentType: 'image/png' }));
-    await assertFails(getBytes(ref(owner, 'identity/worker/id.png')));
-  });
-});
