@@ -5,7 +5,6 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails
 } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, addDoc, collection, updateDoc, deleteDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
 const projectId = 'demo-kajer-sathi';
 let env;
@@ -13,21 +12,12 @@ let env;
 before(async () => {
   env = await initializeTestEnvironment({
     projectId,
-    firestore: { rules: readFileSync('firestore.rules', 'utf8') },
-    storage: { rules: readFileSync('storage.rules', 'utf8') }
+    firestore: { rules: readFileSync('firestore.rules', 'utf8') }
   });
 });
 after(async () => { await env.cleanup(); });
-beforeEach(async () => { await env.clearFirestore(); await env.clearStorage(); });
+beforeEach(async () => { await env.clearFirestore(); });
 
-async function approveIdentity(uid) {
-  await env.withSecurityRulesDisabled(async ctx => {
-    await setDoc(doc(ctx.firestore(), 'identityVerifications', uid), {
-      uid, documentType: 'NID', storagePath: `identity/${uid}/id.png`,
-      status: 'approved', submittedAt: new Date(), consent: true
-    });
-  });
-}
 async function seedPublishedJob(ownerUid='employer') {
   await env.withSecurityRulesDisabled(async ctx => {
     await setDoc(doc(ctx.firestore(), 'jobs', 'published-job'), {
@@ -52,16 +42,15 @@ describe('Firestore Security Rules', () => {
     }));
   });
 
-  it('blocks an unverified employer from creating a vacancy', async () => {
+  it('allows a signed-in employer to create a pending vacancy but not publish it directly', async () => {
     const db = env.authenticatedContext('employer', { email: 'e@example.com' }).firestore();
-    await assertFails(setDoc(doc(db, 'jobs', 'bad-job'), {
+    await assertSucceeds(setDoc(doc(db, 'jobs', 'bad-job'), {
       ownerUid: 'employer', status: 'pending_payment', paymentStatus: 'pending',
       feeAmount: 100, listingPlan: 'standard', sector: 'বেসরকারি'
     }));
   });
 
-  it('allows an approved employer to create a pending standard vacancy, not publish it directly', async () => {
-    await approveIdentity('employer');
+  it('allows employer vacancy creation without collecting identity documents', async () => {
     const db = env.authenticatedContext('employer', { email: 'e@example.com' }).firestore();
     await assertSucceeds(setDoc(doc(db, 'jobs', 'job-1'), {
       ownerUid: 'employer', status: 'pending_payment', paymentStatus: 'pending',
@@ -112,7 +101,6 @@ describe('Firestore Security Rules', () => {
   });
 
   it('requires a payment submission to match the employer-owned pending vacancy', async () => {
-    await approveIdentity('employer');
     const db = env.authenticatedContext('employer', { email: 'e@example.com' }).firestore();
     await setDoc(doc(db, 'jobs', 'job-1'), {
       ownerUid: 'employer', status: 'pending_payment', paymentStatus: 'pending',
@@ -136,8 +124,7 @@ describe('Firestore Security Rules', () => {
     await assertFails(setDoc(doc(employerDb, 'paymentReceipts', 'KS-2'), receipt));
   });
 
-  it('allows an approved worker to apply to a published job but not their own job', async () => {
-    await approveIdentity('worker');
+  it('allows a signed-in worker to apply to a published job but not their own job', async () => {
     await seedPublishedJob('employer');
     const workerDb = env.authenticatedContext('worker').firestore();
     await assertSucceeds(addDoc(collection(workerDb, 'applications'), {
@@ -150,35 +137,3 @@ describe('Firestore Security Rules', () => {
   });
 });
 
-describe('Cloud Storage Security Rules', () => {
-  it('allows owner upload of an allowed identity file and blocks other users from reading it', async () => {
-    const owner = env.authenticatedContext('worker').storage();
-    const other = env.authenticatedContext('other').storage();
-    const file = new Uint8Array([1,2,3,4]);
-    await assertSucceeds(uploadBytes(ref(owner, 'identity/worker/id.png'), file, {
-      contentType: 'image/png'
-    }));
-    await assertFails(getBytes(ref(other, 'identity/worker/id.png')));
-  });
-
-  it('blocks oversized identity uploads and disallowed content types', async () => {
-    const storage = env.authenticatedContext('worker').storage();
-    const large = new Uint8Array(5 * 1024 * 1024 + 1);
-    await assertFails(uploadBytes(ref(storage, 'identity/worker/large.png'), large, {
-      contentType: 'image/png'
-    }));
-    await assertFails(uploadBytes(ref(storage, 'identity/worker/script.html'), new Uint8Array([1]), {
-      contentType: 'text/html'
-    }));
-  });
-
-  it('allows an admin to read an identity file', async () => {
-    const owner = env.authenticatedContext('worker').storage();
-    await uploadBytes(ref(owner, 'identity/worker/id.png'), new Uint8Array([1,2]), {
-      contentType: 'image/png'
-    });
-    const admin = env.authenticatedContext('admin', { admin: true }).storage();
-    const bytes = await assertSucceeds(getBytes(ref(admin, 'identity/worker/id.png')));
-    assert.equal(bytes.byteLength, 2);
-  });
-});

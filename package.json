@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "mocha --timeout 30000 tests/*.test.mjs",
-    "deploy": "firebase deploy --only hosting,firestore,storage"
+    "deploy": "firebase deploy --only hosting,firestore"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "3.0.4",
