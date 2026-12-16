@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_production:
-        description: "Type DEPLOY to publish Hosting, Firestore Rules/Indexes, and Storage Rules"
+        description: "Type DEPLOY to publish Hosting and Firestore Rules/Indexes"
         required: true
         type: string
 permissions:
@@ -28,6 +28,6 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           chmod 600 "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
-      - name: Deploy Hosting, Firestore Rules and Indexes, and Storage Rules
+      - name: Deploy Hosting and Firestore Rules/Indexes
         run: |
-          npx --yes firebase-tools deploy --only hosting,firestore,storage --project kajer-sathi-bangladesh --non-interactive
+          npx --yes firebase-tools deploy --only hosting,firestore --project kajer-sathi-bangladesh --non-interactive
