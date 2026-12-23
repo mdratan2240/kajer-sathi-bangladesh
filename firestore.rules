@@ -10,7 +10,7 @@ service cloud.firestore {
         request.resource.data.email == request.auth.token.email &&
         request.resource.data.name is string;
       allow update: if signedIn() && request.auth.uid == uid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email','updatedAt']) &&
         request.resource.data.email == request.auth.token.email &&
         request.resource.data.name is string;
       allow delete: if isAdmin();
