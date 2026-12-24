@@ -20,9 +20,10 @@
 1. Firebase Authentication-এ Email/Password চালু রাখুন।
 2. Cloud Firestore database তৈরি ও চালু রাখুন।
 3. Firebase Web App-এর config `firebase-config.js`-এ আছে; client config public হওয়া স্বাভাবিক, নিরাপত্তা Firestore Rules দিয়ে নিশ্চিত করতে হবে।
-4. Trusted administrator-কে নিরাপদ Admin SDK পরিবেশ থেকে custom claim `admin: true` দিতে হবে। Client-side থেকে admin claim দেওয়া যাবে না।
+4. প্রথম অ্যাডমিন চালু করতে Firebase Authentication → Users থেকে নিজের নিবন্ধিত অ্যাকাউন্টের UID কপি করুন। GitHub → Actions → “Set marketplace administrator” → Run workflow-তে UID দিন এবং confirmation-এ `GRANT_ADMIN` লিখুন। এই workflow repository secret `FIREBASE_SERVICE_ACCOUNT_KAJER_SATHI_BANGLADESH` ব্যবহার করে শুধু নির্দিষ্ট UID-তে `admin: true` custom claim দেয়। এটি কেবল বিশ্বস্ত repository maintainer চালাবেন। Claim কার্যকর করতে অ্যাকাউন্ট থেকে sign out করে আবার sign in করতে হবে। Client-side থেকে admin claim দেওয়া যাবে না।
 5. GitHub Actions-এর `FIREBASE_SERVICE_ACCOUNT_KAJER_SATHI_BANGLADESH` repository secret দিয়ে Firebase deploy workflow চলে।
-6. Hosting ও Firestore rules/indexes deploy হওয়ার পর বাস্তব ব্যবহারকারীর অ্যাকাউন্ট দিয়ে login, job post, apply এবং admin payment review end-to-end পরীক্ষা করতে হবে।
+6. প্রতিটি `main` push-এ JavaScript/config validation, Firestore security-rules emulator tests এবং Firebase Hosting/Firestore deployment চালু হয়। সফল CI-ও বাস্তব merchant payment, admin account, Android device বা Play Store approval-এর বিকল্প নয়।
+7. Hosting ও Firestore rules/indexes deploy হওয়ার পর বাস্তব ব্যবহারকারীর অ্যাকাউন্ট দিয়ে login, job post, apply এবং admin payment review end-to-end পরীক্ষা করতে হবে।
 
 ## পরিচয় যাচাই: এখনো চালু নয়
 
@@ -40,7 +41,7 @@ NID বা জন্মনিবন্ধনের ছবি আপলোড, �
 ## Launch checklist
 
 - [ ] Firebase Authentication ও Firestore production project-এ পরীক্ষা
-- [ ] Admin custom claim সেট ও যাচাই
+- [ ] প্রথম অ্যাডমিন UID দিয়ে “Set marketplace administrator” workflow চালিয়ে custom claim সেট ও যাচাই
 - [ ] Payment approval ও receipt transaction বাস্তব Firestore-এ পরীক্ষা
 - [ ] Security rules emulator/পরীক্ষা দিয়ে যাচাই
 - [ ] Android Chrome-এ PWA install ও offline shell পরীক্ষা
