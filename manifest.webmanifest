@@ -1,13 +1,19 @@
 {
+  "id": "./",
   "name": "কাজের সাথী বাংলাদেশ",
   "short_name": "কাজের সাথী",
-  "description": "বাংলাদেশে কাজ খুঁজুন ও কাজের সুযোগ দিন",
+  "description": "বাংলাদেশে কাজ খুঁজুন, কর্মী নিয়োগ দিন এবং দক্ষতা অনুযায়ী কাজের সুযোগ পান।",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#f5f8f6",
   "theme_color": "#075b45",
   "lang": "bn",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icon-192.png",
@@ -19,7 +25,13 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
