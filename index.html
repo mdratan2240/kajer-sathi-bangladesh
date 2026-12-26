@@ -7,6 +7,15 @@
 <dialog id="applydlg"><form id="applyform"><h3>কাজের আবেদন</h3><input type="hidden" name="jobId"><div class="fields"><textarea name="message" required placeholder="আপনার অভিজ্ঞতা লিখুন"></textarea><input name="phone" required placeholder="যোগাযোগ নম্বর"></div><div class="actions"><button>আবেদন পাঠান</button><button type="button" data-close="applydlg" class="alt">বন্ধ</button></div></form></dialog>
 <script>
 window.__ksbModuleReady=false;
+window.addEventListener('error',function(event){
+  const status=document.getElementById('status');
+  if(status){status.textContent='অ্যাপের JavaScript চালু হয়নি: '+(event.message||'অজানা ত্রুটি')+'। পেজটি রিফ্রেশ করুন।';status.className='status err';}
+});
+window.addEventListener('unhandledrejection',function(event){
+  const status=document.getElementById('status');
+  const reason=event.reason;
+  if(status){status.textContent='Firebase সংযোগে সমস্যা: '+(reason?.message||String(reason||'অজানা ত্রুটি'));status.className='status err';}
+});
 document.addEventListener('click',function(event){
   const button=event.target.closest('#login');
   if(!button||window.__ksbModuleReady)return;
@@ -18,7 +27,7 @@ document.addEventListener('click',function(event){
   }
 },true);
 </script>
-<script type="module">
+<script type="module" onerror="document.getElementById('status').textContent='Firebase-এর মডিউল লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।';document.getElementById('status').className='status err'">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';import{getFirestore,collection,doc,setDoc,getDoc,addDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,getDocs,runTransaction}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';
 const $=s=>document.querySelector(s),say=(m,c='')=>{$('#status').textContent=m;$('#status').className='status '+c},open=id=>$('#'+id).showModal(),close=id=>$('#'+id).close(),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let auth,db,user=null,register=false,jobs=[],stop;
 const authPassword=$('#authPassword'),togglePassword=$('#togglePassword');function hidePassword(){authPassword.type='password';togglePassword.textContent='👁 দেখুন';togglePassword.setAttribute('aria-label','পাসওয়ার্ড দেখুন');togglePassword.setAttribute('aria-pressed','false')}togglePassword.onclick=()=>{const show=authPassword.type==='password';authPassword.type=show?'text':'password';togglePassword.textContent=show?'🙈 লুকান':'👁 দেখুন';togglePassword.setAttribute('aria-label',show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখুন');togglePassword.setAttribute('aria-pressed',String(show))};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(b.dataset.close==='authdlg')hidePassword();close(b.dataset.close)});function need(){if(!user){open('authdlg');say('আগে লগইন করুন।');return false}return true}
