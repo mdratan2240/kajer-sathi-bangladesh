@@ -5,6 +5,19 @@
 <dialog id="jobdlg"><form id="jobform"><h3>কাজ পোস্ট করুন</h3><div class="fields"><input name="title" required placeholder="চাকরি/কাজের নাম"><select name="sector"><option value="দৈনিক/চুক্তিভিত্তিক">দৈনিক/চুক্তিভিত্তিক কাজ</option><option value="বেসরকারি">কোম্পানি/বেসরকারি চাকরি</option><option value="সরকারি">সরকারি চাকরি (শুধু অ্যাডমিন)</option></select><input name="organization" placeholder="কোম্পানি/প্রতিষ্ঠানের নাম"><select name="listingPlan"><option value="standard">সাধারণ চাকরি পোস্ট — ৳১০০</option><option value="featured">ফিচার্ড চাকরি পোস্ট — ৳৩০০</option></select><input name="deadline" type="date" placeholder="আবেদনের শেষ তারিখ"><input name="sourceUrl" type="url" placeholder="সরকারি বিজ্ঞপ্তির মূল লিংক (সরকারি চাকরির জন্য)"><select name="category"><option>ইলেকট্রিক</option><option>প্লাম্বিং ও স্যানিটারি</option><option>মোটর সার্ভিস</option><option>ড্রাইভিং</option><option>নির্মাণকাজ</option><option>অন্যান্য</option></select><select name="type"><option>সরাসরি</option><option>অনলাইন</option></select><input name="location" required placeholder="এলাকা/জেলা"><input name="pay" placeholder="পারিশ্রমিক"><textarea name="description" required placeholder="কাজের বিবরণ"></textarea><input name="phone" placeholder="যোগাযোগ নম্বর"></div><div class="actions"><button>প্রকাশ করুন</button><button type="button" data-close="jobdlg" class="alt">বন্ধ</button></div></form></dialog>
 <dialog id="paydlg"><form id="payform"><h3>পেমেন্ট তথ্য জমা</h3><p class="muted">পোস্টটি টাকা যাচাই না হওয়া পর্যন্ত প্রকাশিত হবে না। এখনই টাকা পাঠাবেন না; অ্যাডমিনের অনুমোদিত নির্দেশনা অনুসরণ করুন।</p><div class="fields"><input name="paymentMethod" required placeholder="পেমেন্ট মাধ্যম (যেমন ব্যাংক/মোবাইল ফাইন্যান্স)"><input name="transactionRef" required placeholder="লেনদেন আইডি / রেফারেন্স"><textarea name="note" placeholder="অতিরিক্ত তথ্য"></textarea><input type="hidden" name="jobId"></div><div class="actions"><button>যাচাইয়ের জন্য জমা দিন</button><button type="button" data-close="paydlg" class="alt">বন্ধ</button></div></form></dialog><dialog id="worker"><form id="workerform"><h3>কর্মী প্রোফাইল</h3><div class="fields"><input name="name" required placeholder="নাম"><input name="skill" required placeholder="দক্ষতা"><input name="location" required placeholder="এলাকা"><input name="phone" required placeholder="মোবাইল নম্বর"><textarea name="bio" placeholder="অভিজ্ঞতা"></textarea></div><div class="actions"><button>সংরক্ষণ</button><button type="button" data-close="worker" class="alt">বন্ধ</button></div></form></dialog>
 <dialog id="applydlg"><form id="applyform"><h3>কাজের আবেদন</h3><input type="hidden" name="jobId"><div class="fields"><textarea name="message" required placeholder="আপনার অভিজ্ঞতা লিখুন"></textarea><input name="phone" required placeholder="যোগাযোগ নম্বর"></div><div class="actions"><button>আবেদন পাঠান</button><button type="button" data-close="applydlg" class="alt">বন্ধ</button></div></form></dialog>
+<script>
+window.__ksbModuleReady=false;
+document.addEventListener('click',function(event){
+  const button=event.target.closest('#login');
+  if(!button||window.__ksbModuleReady)return;
+  const dialog=document.getElementById('authdlg');
+  if(dialog&&!dialog.open){
+    try{dialog.showModal();}catch(error){dialog.setAttribute('open','');}
+    const status=document.getElementById('status');
+    if(status){status.textContent='লগইন ফর্ম খোলা হয়েছে। অ্যাপের সংযোগ সম্পূর্ণ না হলে নিবন্ধন/লগইন কাজ নাও করতে পারে।';status.className='status err';}
+  }
+},true);
+</script>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';import{getFirestore,collection,doc,setDoc,getDoc,addDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,getDocs,runTransaction}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';
 const $=s=>document.querySelector(s),say=(m,c='')=>{$('#status').textContent=m;$('#status').className='status '+c},open=id=>$('#'+id).showModal(),close=id=>$('#'+id).close(),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let auth,db,user=null,register=false,jobs=[],stop;
@@ -103,4 +116,5 @@ const languageObserver=new MutationObserver(records=>{
 languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
 languageToggle.addEventListener('click',()=>{appLanguage=appLanguage==='bn'?'en':'bn';applyLanguage()});
 
+window.__ksbModuleReady=true;
 </script></body></html>
