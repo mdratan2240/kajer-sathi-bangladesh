@@ -10,12 +10,12 @@ window.__ksbModuleReady=false;
 window.setTimeout(function(){
   if(!window.__ksbModuleReady){
     const status=document.getElementById('status');
-    if(status && status.textContent.trim()==='অ্যাপ প্রস্তুত হচ্ছে…'){
-      status.textContent='অ্যাপের মূল মডিউল লোড হতে ১২ সেকেন্ডের বেশি সময় লাগছে। ইন্টারনেট বা Firebase CDN সংযোগ আটকে আছে। নেটওয়ার্ক চালু রেখে আবার চেষ্টা করুন।';
+    if(status){
+      status.textContent='অ্যাপের মূল অংশ চালু হতে দেরি হচ্ছে। পুরোনো ক্যাশ/নেটওয়ার্কের কারণে সংযোগ আটকে থাকতে পারে। পেজটি একবার রিফ্রেশ করুন; সমস্যা থাকলে এই বার্তাটি স্ক্রিনশট দিন।';
       status.className='status err';
     }
   }
-},12000);
+},10000);
 window.addEventListener('error',function(event){
   const status=document.getElementById('status');
   if(status){status.textContent='অ্যাপের JavaScript চালু হয়নি: '+(event.message||'অজানা ত্রুটি')+'। পেজটি রিফ্রেশ করুন।';status.className='status err';}
