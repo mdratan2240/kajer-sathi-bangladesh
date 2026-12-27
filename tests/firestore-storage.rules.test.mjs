@@ -127,6 +127,7 @@ describe('Firestore Security Rules', () => {
   });
 
   it('requires a payment submission to match the employer-owned pending vacancy', async () => {
+    await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'users', 'employer'), {name:'Employer',email:'e@example.com',role:'employer'}); });
     const db = env.authenticatedContext('employer', { email: 'e@example.com' }).firestore();
     await setDoc(doc(db, 'jobs', 'job-1'), {
       ownerUid: 'employer', status: 'pending_payment', paymentStatus: 'pending',
