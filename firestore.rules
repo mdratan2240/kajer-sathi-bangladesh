@@ -9,7 +9,7 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['name','email','createdAt']) &&
         request.resource.data.email == request.auth.token.email &&
         request.resource.data.name is string;
-      allow update: (signedIn() && request.auth.uid == uid &&
+      allow update: if (signedIn() && request.auth.uid == uid &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email','updatedAt','roleRequest']) &&
         request.resource.data.email == request.auth.token.email &&
         request.resource.data.name is string &&
