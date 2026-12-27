@@ -1,7 +1,7 @@
 // Firebase Web app configuration for kajer-sathi-bangladesh.
 // This client config is public; enforce access with Firebase Security Rules.
 export const firebaseConfig = {
-  apiKey: "AIzaSyDcGu9saXXRQsJ9rwKqEQB1zNJHSj5JAYs",
+  apiKey: "AIzaSyDcGu9saXXRQsJ9rwKqEQBlzNJHSj5JAYs",
   authDomain: "kajer-sathi-bangladesh.firebaseapp.com",
   projectId: "kajer-sathi-bangladesh",
   storageBucket: "kajer-sathi-bangladesh.firebasestorage.app",
