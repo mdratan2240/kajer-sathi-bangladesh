@@ -42,7 +42,8 @@ describe('Firestore Security Rules', () => {
     }));
   });
 
-  it('allows a signed-in employer to create a pending vacancy but not publish it directly', async () => {
+  it('allows only an admin-approved employer to create a pending vacancy', async () => {
+    await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'users', 'employer'), {name:'Employer',email:'e@example.com',role:'employer'}); });
     const db = env.authenticatedContext('employer', { email: 'e@example.com' }).firestore();
     await assertSucceeds(setDoc(doc(db, 'jobs', 'bad-job'), {
       ownerUid: 'employer', status: 'pending_payment', paymentStatus: 'pending',
@@ -50,7 +51,8 @@ describe('Firestore Security Rules', () => {
     }));
   });
 
-  it('allows employer vacancy creation without collecting identity documents', async () => {
+  it('allows approved employer vacancy creation without collecting identity documents', async () => {
+    await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'users', 'employer'), {name:'Employer',email:'e@example.com',role:'employer'}); });
     const db = env.authenticatedContext('employer', { email: 'e@example.com' }).firestore();
     await assertSucceeds(setDoc(doc(db, 'jobs', 'job-1'), {
       ownerUid: 'employer', status: 'pending_payment', paymentStatus: 'pending',
@@ -60,6 +62,30 @@ describe('Firestore Security Rules', () => {
       ownerUid: 'employer', status: 'published', paymentStatus: 'paid',
       feeAmount: 100, listingPlan: 'standard', sector: 'বেসরকারি'
     }));
+  });
+
+  it('blocks ordinary users and unapproved accounts from creating paid jobs', async () => {
+    const db = env.authenticatedContext('ordinary').firestore();
+    await assertFails(setDoc(doc(db, 'jobs', 'blocked-job'), {ownerUid:'ordinary',status:'pending_payment',paymentStatus:'pending',feeAmount:100,listingPlan:'standard',sector:'বেসরকারি'}));
+    const employerDb = env.authenticatedContext('unapproved').firestore();
+    await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'users', 'unapproved'), {name:'Applicant',email:'u@example.com',roleRequest:'employer'}); });
+    await assertFails(setDoc(doc(employerDb, 'jobs', 'blocked-job-2'), {ownerUid:'unapproved',status:'pending_payment',paymentStatus:'pending',feeAmount:100,listingPlan:'standard',sector:'বেসরকারি'}));
+  });
+
+  it('prevents users from self-assigning employer roles and lets admins approve requests', async () => {
+    const userDb = env.authenticatedContext('u1',{email:'u1@example.com'}).firestore();
+    await setDoc(doc(userDb,'users','u1'),{name:'User',email:'u1@example.com',createdAt:new Date()});
+    await assertSucceeds(updateDoc(doc(userDb,'users','u1'),{roleRequest:'employer'}));
+    await assertFails(updateDoc(doc(userDb,'users','u1'),{role:'employer'}));
+    const adminDb=env.authenticatedContext('admin',{admin:true}).firestore();
+    await assertSucceeds(updateDoc(doc(adminDb,'users','u1'),{role:'employer',roleRequest:'approved',roleApprovedAt:new Date()}));
+  });
+
+  it('allows signed-in users to read the public worker directory but not edit other workers', async () => {
+    await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(),'workers','worker1'),{name:'Worker',skill:'Electrician'}); });
+    const db=env.authenticatedContext('visitor').firestore();
+    await assertSucceeds(getDoc(doc(db,'workers','worker1')));
+    await assertFails(updateDoc(doc(db,'workers','worker1'),{name:'Tampered'}));
   });
 
   it('allows an admin to publish a free government notice without identity verification', async () => {
