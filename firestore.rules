@@ -9,14 +9,18 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['name','email','createdAt']) &&
         request.resource.data.email == request.auth.token.email &&
         request.resource.data.name is string;
-      allow update: if signedIn() && request.auth.uid == uid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email','updatedAt']) &&
+      allow update: (signedIn() && request.auth.uid == uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email','updatedAt','roleRequest']) &&
         request.resource.data.email == request.auth.token.email &&
-        request.resource.data.name is string;
+        request.resource.data.name is string &&
+        (!('roleRequest' in request.resource.data) || request.resource.data.roleRequest == 'employer')) ||
+        (isAdmin() && resource.data.roleRequest == 'employer' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','roleRequest','roleApprovedAt']) &&
+        request.resource.data.role == 'employer' && request.resource.data.roleRequest == 'approved');
       allow delete: if isAdmin();
     }
     match /workers/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid;
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
@@ -25,6 +29,8 @@ service cloud.firestore {
         (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow create: if signedIn() &&
         request.resource.data.ownerUid == request.auth.uid &&
+        (isAdmin() || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'employer')) &&
         ((request.resource.data.sector == 'সরকারি' && isAdmin() &&
           request.resource.data.status == 'published' &&
           request.resource.data.paymentStatus == 'not_required' &&
