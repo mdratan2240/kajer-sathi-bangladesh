@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#075b45"/><circle cx="256" cy="215" r="148" fill="#fff" stroke="#e2b33d" stroke-width="12"/><image href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABwUFRkVEhwZFxkgHhwiK0cuKycnK1c+QjRHZ1tta2VbZGJygKSLcnmbe2JkjsKQm6mut7m3bonJ18ey1qS0t7D/2wBDAR4gICslK1QuLlSwdWR1sLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLD/wAARCABIAEgDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAMCBAUBBv/EAC0QAAICAQMBBwIHAQAAAAAAAAECAxEABBIhMRMiMkFRYXEFUkKBkaGxwdEj/8QAGAEBAQEBAQAAAAAAAAAAAAAAAwIEAQD/xAAgEQACAwACAwADAAAAAAAAAAAAAQIRIQMxEiJBBDJx/9oADAMBAAIRAxEAPwCxqdVJ9RkMcRKaYdT92Nj0xRQsahV8z54RKqAKopVyaatBK0RNODVHi/jKjC/aQLkurIPpaW75whgO9WoH1By1uB61khQ6Y/m6oNQjdjLCoWI6Zn6iRixPX2y3qHqOrq+byuNOzcnuD36nBtLsVxlLEZ8jGrAxaall7rjeh6qcvPogSbkf9sQ+hI8M36jJfJCWM4vx+SOoIZW0h7fStvhPjjPlhih2ulcM4G08Ejo3+YZDUl+uorrt0aQTMrXgHVSfI/jN7siFuxiDDHOlvGpB9seb8sCUaaZjxa+WGlJDjy3df1zZ08naxrIAQGF0cpy/SUckxuVHoReXtLG0cEaObZVonORtKmJyNSm3FUhchLa6NT0UWB/eWJHjXxNWJUg65iOR2Yr0yj9Ril2hlAZmbklzaj2rM0npqgsReLo/haxkJGjRbdgB65HRRHsLlFkDMvXxSvNtDHZ84asX+GgJIZAezdXvqMMyNLFIpDLGVINEFr4wxbons9UT3CfQYjRtu0w46E/znZpCqBT+K8RoJKGz1v8AnG+mb4WivPGdAvg5LOisoihMXdbYQBtAAzjlA1XZ9MnOQpUk1ZrFUUQlU3NfS6vMjVYa4u9HCSNaVmFkcDM+SbTtIyh1LDkrjZJJWhJaLY1eEt/eZ7M8EhI026+uxrzulJVpaiMBsptB8+OcMovt7stFD+IHDPI82jRnlDTk3YU7R+QJP7n9sRHJsXcnJVmr5FHOhanRTztjdj8kHFqaVW+2X/cdbpmeGwjLIgdTankZNQPI5m6ac6ZijWY72n29D+mX92+mRrT288ogz/rUxVFKnwm7yrF9WBiVSDu8z/mK+uyObsce3nmYrUkbeS2PzwGr0aLo9K0qaqAVIVseXGVHTsEZzIWNdDzeZs0oK7oyeT5fHGNeS9Krk973PTjJoTywS87SSIjUFuyfXDK578xABJugMMvEG7ZuxSMrtBOu2dQVBPmM6sSorK77iTuq65wwzPyycH6sKL9bJRxTTsxCKdwqhdV85f0+jePvNIQT1C4YY/G21bZ1aV9ZoknYsFBfbRX7hnnNRC+kkaKUExt0avT+8MMRopEwqx6Y2QOQwxjt28aJFZDCjXUYYZn+WP8AaHw6dND/ANHG6ZvAnphhhlRipK2Y+SclJpM//9k=" x="120" y="79" width="272" height="272" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/><defs><clipPath id="c"><circle cx="256" cy="215" r="136"/></clipPath></defs><path d="M85 390h342" stroke="#e2b33d" stroke-width="8" stroke-linecap="round"/><g fill="#fff" font-family="sans-serif" font-weight="700" text-anchor="middle"><text x="256" y="438" font-size="30">কর্ম ও কর্মীর</text><text x="256" y="477" font-size="34" fill="#ffd45a">জায়গা</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">কর্ম ও কর্মীর জায়গা</title>
+<desc id="desc">সবুজ পটভূমিতে তিনজন কর্মীর পরিচ্ছন্ন ভেক্টর প্রতীক ও বাংলা নাম</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#064333"/><stop offset="1" stop-color="#0c8060"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#d89b24"/></linearGradient>
+ <clipPath id="round"><rect width="512" height="512" rx="92"/></clipPath>
+</defs>
+<g clip-path="url(#round)">
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <circle cx="256" cy="215" r="153" fill="#fff" stroke="url(#gold)" stroke-width="13"/>
+ <circle cx="256" cy="153" r="38" fill="#075b45"/>
+ <circle cx="169" cy="190" r="31" fill="#0c8060"/>
+ <circle cx="343" cy="190" r="31" fill="#0c8060"/>
+ <path d="M188 274c0-43 30-76 68-76s68 33 68 76v33H188z" fill="#075b45"/>
+ <path d="M105 291c0-37 26-65 64-65 23 0 42 12 53 31-17 21-26 47-26 77v7h-91z" fill="#0c8060"/>
+ <path d="M290 257c11-19 30-31 53-31 38 0 64 28 64 65v50h-91v-7c0-30-9-56-26-77z" fill="#0c8060"/>
+ <path d="M82 390h348" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+ <text x="256" y="437" fill="#fff" font-family="'Noto Sans Bengali',sans-serif" font-size="31" font-weight="700" text-anchor="middle">কর্ম ও কর্মীর</text>
+ <text x="256" y="478" fill="#ffe39a" font-family="'Noto Sans Bengali',sans-serif" font-size="35" font-weight="700" text-anchor="middle">জায়গা</text>
+</g>
+</svg>
