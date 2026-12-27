@@ -2,7 +2,7 @@
   "id": "./",
   "name": "কর্ম ও কর্মীর জায়গা",
   "short_name": "কর্ম ও কর্মীর জায়গা",
-  "description": "আপনার কাজ, আমার দক্ষতা। আপনার কাজ, আমার দক্ষতা। বাংলাদেশে কাজ খুঁজুন, কর্মী নিয়োগ দিন এবং দক্ষতা অনুযায়ী কাজের সুযোগ পান।",
+  "description": "কর্ম ও কর্মীর জায়গা — আপনার কাজ, আমার দক্ষতা। বাংলাদেশে কাজ খুঁজুন, কর্মী নিয়োগ দিন এবং দক্ষতা অনুযায়ী কাজের সুযোগ পান।",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -16,28 +16,10 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "./brand-logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
