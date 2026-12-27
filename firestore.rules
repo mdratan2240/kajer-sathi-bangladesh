@@ -21,7 +21,22 @@ service cloud.firestore {
     }
     match /workers/{uid} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['uid','name','skill','location','phone','bio','updatedAt']) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.name is string &&
+        request.resource.data.skill is string &&
+        request.resource.data.location is string &&
+        request.resource.data.phone is string &&
+        (!('bio' in request.resource.data) || request.resource.data.bio is string);
+      allow update: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','skill','location','phone','bio','updatedAt']) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.name is string &&
+        request.resource.data.skill is string &&
+        request.resource.data.location is string &&
+        request.resource.data.phone is string &&
+        (!('bio' in request.resource.data) || request.resource.data.bio is string);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
     match /jobs/{jobId} {
