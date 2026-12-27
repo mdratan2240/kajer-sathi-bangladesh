@@ -36,6 +36,31 @@ document.addEventListener('error',function(event){
   }
 },true);
 document.addEventListener('click',function(event){
+  const toggle=event.target.closest('#toggle');
+  if(!toggle||window.__ksbModuleReady)return;
+  const name=document.getElementById('name');
+  const password=document.getElementById('authPassword');
+  const hint=document.getElementById('passhint');
+  const title=document.getElementById('authtitle');
+  const submit=document.querySelector('#authform button[type="submit"]');
+  const creating=name.classList.contains('hidden');
+  name.classList.toggle('hidden',!creating);
+  name.required=creating;
+  password.minLength=creating?10:6;
+  password.pattern=creating?'(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{10,}':'';
+  password.autocomplete=creating?'new-password':'current-password';
+  hint.classList.toggle('hidden',!creating);
+  title.textContent=creating?'নতুন অ্যাকাউন্ট':'লগইন';
+  submit.textContent=creating?'অ্যাকাউন্ট খুলুন':'প্রবেশ করুন';
+},true);
+document.addEventListener('submit',function(event){
+  if(event.target?.id==='authform'&&!window.__ksbModuleReady){
+    event.preventDefault();
+    const status=document.getElementById('status');
+    if(status){status.textContent='নিবন্ধন/লগইন চালু হয়নি: Firebase-এর মূল মডিউল এখনো লোড হয়নি। ইন্টারনেট সংযোগ ও Firebase config পরীক্ষা প্রয়োজন। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।';status.className='status err';}
+  }
+},true);
+document.addEventListener('click',function(event){
   const button=event.target.closest('#login');
   if(!button||window.__ksbModuleReady)return;
   const dialog=document.getElementById('authdlg');
