@@ -88,6 +88,12 @@ describe('Firestore Security Rules', () => {
     await assertFails(updateDoc(doc(db,'workers','worker1'),{name:'Tampered'}));
   });
 
+  it('keeps worker directory documents limited to public profile fields and blocks email exposure', async () => {
+    const db=env.authenticatedContext('worker1',{email:'private@example.com'}).firestore();
+    await assertFails(setDoc(doc(db,'workers','worker1'),{uid:'worker1',name:'Worker',skill:'Electrician',location:'Tongi',phone:'01700000000',email:'private@example.com',updatedAt:new Date()}));
+    await assertSucceeds(setDoc(doc(db,'workers','worker1'),{uid:'worker1',name:'Worker',skill:'Electrician',location:'Tongi',phone:'01700000000',updatedAt:new Date()}));
+  });
+
   it('allows an admin to publish a free government notice without identity verification', async () => {
     const adminDb = env.authenticatedContext('admin', { admin: true }).firestore();
     await assertSucceeds(setDoc(doc(adminDb, 'jobs', 'gov-1'), {
