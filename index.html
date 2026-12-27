@@ -129,9 +129,9 @@ function translateValue(value){
  return result;
 }
 function translateNode(node){
- if(node.nodeType===Node.TEXT_NODE){node.nodeValue=translateValue(node.nodeValue);return}
+ if(node.nodeType===Node.TEXT_NODE){const translated=translateValue(node.nodeValue);if(translated!==node.nodeValue)node.nodeValue=translated;return}
  if(node.nodeType!==Node.ELEMENT_NODE)return;
- for(const attr of ['placeholder','title','aria-label']){if(node.hasAttribute(attr))node.setAttribute(attr,translateValue(node.getAttribute(attr)))}
+ for(const attr of ['placeholder','title','aria-label']){if(node.hasAttribute(attr)){const current=node.getAttribute(attr),translated=translateValue(current);if(translated!==current)node.setAttribute(attr,translated)}}
  for(const child of node.childNodes)translateNode(child);
 }
 function applyLanguage(){
