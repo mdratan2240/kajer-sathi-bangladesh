@@ -1,4 +1,4 @@
-const CACHE='ksb-shell-v15';
+const CACHE='ksb-shell-v16';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg','./brand-logo.svg','./firebase-config.js'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
