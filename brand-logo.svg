@@ -1,22 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
 <title id="title">কর্ম ও কর্মীর জায়গা</title>
-<desc id="desc">সবুজ পটভূমিতে তিনজন কর্মীর পরিচ্ছন্ন ভেক্টর প্রতীক ও বাংলা নাম</desc>
+<desc id="desc">সবুজ ও সোনালি বৃত্তের মধ্যে তিনজন কর্মীর পরিষ্কার ভেক্টর প্রতীক</desc>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#064333"/><stop offset="1" stop-color="#0c8060"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#d89b24"/></linearGradient>
- <clipPath id="round"><rect width="512" height="512" rx="92"/></clipPath>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#063b2d"/><stop offset=".55" stop-color="#087653"/><stop offset="1" stop-color="#0d9068"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a7"/><stop offset="1" stop-color="#d99a24"/></linearGradient>
+ <linearGradient id="person" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0b805b"/><stop offset="1" stop-color="#064b39"/></linearGradient>
+ <clipPath id="round"><rect width="512" height="512" rx="104"/></clipPath>
 </defs>
 <g clip-path="url(#round)">
  <rect width="512" height="512" fill="url(#bg)"/>
- <circle cx="256" cy="215" r="153" fill="#fff" stroke="url(#gold)" stroke-width="13"/>
- <circle cx="256" cy="153" r="38" fill="#075b45"/>
- <circle cx="169" cy="190" r="31" fill="#0c8060"/>
- <circle cx="343" cy="190" r="31" fill="#0c8060"/>
- <path d="M188 274c0-43 30-76 68-76s68 33 68 76v33H188z" fill="#075b45"/>
- <path d="M105 291c0-37 26-65 64-65 23 0 42 12 53 31-17 21-26 47-26 77v7h-91z" fill="#0c8060"/>
- <path d="M290 257c11-19 30-31 53-31 38 0 64 28 64 65v50h-91v-7c0-30-9-56-26-77z" fill="#0c8060"/>
- <path d="M82 390h348" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
- <text x="256" y="437" fill="#fff" font-family="'Noto Sans Bengali',sans-serif" font-size="31" font-weight="700" text-anchor="middle">কর্ম ও কর্মীর</text>
- <text x="256" y="478" fill="#ffe39a" font-family="'Noto Sans Bengali',sans-serif" font-size="35" font-weight="700" text-anchor="middle">জায়গা</text>
+ <circle cx="256" cy="242" r="190" fill="#ffffff" opacity=".08"/>
+ <circle cx="256" cy="236" r="174" fill="#fff" stroke="url(#gold)" stroke-width="15"/>
+ <path d="M130 345c0-58 37-98 91-98h70c54 0 91 40 91 98v24H130z" fill="#e8f4ed"/>
+ <path d="M177 347c0-50 33-84 79-84s79 34 79 84v29H177z" fill="url(#person)"/>
+ <circle cx="256" cy="158" r="49" fill="#075b45"/>
+ <path d="M205 154c5-37 25-57 51-57s46 20 51 57h-102z" fill="url(#gold)"/>
+ <path d="M194 153h124" stroke="#b77b16" stroke-width="9" stroke-linecap="round"/>
+ <circle cx="147" cy="205" r="34" fill="#0b805b"/>
+ <circle cx="365" cy="205" r="34" fill="#0b805b"/>
+ <path d="M91 339c0-42 27-70 66-70 20 0 36 8 48 23-19 22-29 51-29 85v9H91z" fill="#0b805b"/>
+ <path d="M421 339c0-42-27-70-66-70-20 0-36 8-48 23 19 22 29 51 29 85v9h85z" fill="#0b805b"/>
+ <path d="M108 405h296" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+ <path d="M221 405l24 23 48-53" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </svg>
