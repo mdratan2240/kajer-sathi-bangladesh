@@ -96,6 +96,22 @@ service cloud.firestore {
       allow create: if isAdmin();
       allow update, delete: if false;
     }
+    match /jobReports/{reportId} {
+      allow create: if signedIn() &&
+        request.resource.data.reporterUid == request.auth.uid &&
+        request.resource.data.status == 'open' &&
+        request.resource.data.jobId is string &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() >= 5 &&
+        request.resource.data.reason.size() <= 1000 &&
+        exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)) &&
+        get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'published';
+      allow read: if isAdmin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy','reviewNote']) &&
+        request.resource.data.status in ['reviewed','action_taken','dismissed'];
+      allow delete: if false;
+    }
     match /applications/{applicationId} {
       allow create: if signedIn() &&
         request.resource.data.workerUid == request.auth.uid &&
