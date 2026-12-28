@@ -18,6 +18,11 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
+          const authForm = html.match(/<form id="authform"([^>]*)>/);
+          const passwordInput = html.match(/<input id="authPassword"([^>]*)>/);
+          if (!authForm || !/\bnovalidate\b/.test(authForm[1])) throw new Error('Login form must bypass browser-native validation');
+          if (!passwordInput || /\bpattern\s*=/.test(passwordInput[1])) throw new Error('Password field must not have a browser pattern constraint');
+          if (!html.includes("if(!email||!password)")) throw new Error('Login form must validate empty credentials in the app');
           const startTag = '<script type="module">';
           const start = html.indexOf(startTag);
           const end = html.indexOf('</script>', start);
