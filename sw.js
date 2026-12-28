@@ -1,5 +1,5 @@
-const CACHE='ksb-shell-v24';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg','./brand-logo.svg?v=3','./firebase-config.js'];
+const CACHE='ksb-shell-v25';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg','./brand-logo.svg?v=4','./firebase-config.js'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
