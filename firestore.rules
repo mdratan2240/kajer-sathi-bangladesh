@@ -59,10 +59,16 @@ service cloud.firestore {
           request.resource.data.listingPlan in ['standard','featured']));
       allow update: if
         (isAdmin() &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','publishedAt','receiptNo']) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','publishedAt','receiptNo','moderationReason','moderatedAt','moderatedBy']) &&
          ((request.resource.data.status == 'published' && request.resource.data.paymentStatus == 'paid' &&
            request.resource.data.receiptNo is string) ||
-          (request.resource.data.status == 'payment_rejected' && request.resource.data.paymentStatus == 'rejected'))) ||
+          (request.resource.data.status == 'payment_rejected' && request.resource.data.paymentStatus == 'rejected') ||
+          (request.resource.data.status == 'closed' &&
+           request.resource.data.moderationReason is string &&
+           request.resource.data.moderationReason.size() >= 5 &&
+           request.resource.data.moderationReason.size() <= 1000 &&
+           request.resource.data.moderatedAt is timestamp &&
+           request.resource.data.moderatedBy == request.auth.uid))) ||
         (signedIn() &&
          resource.data.ownerUid == request.auth.uid &&
          request.resource.data.ownerUid == resource.data.ownerUid &&
@@ -107,9 +113,14 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)) &&
         get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'published';
       allow read: if isAdmin() || (signedIn() && resource.data.reporterUid == request.auth.uid);
-      allow update: if isAdmin() &&
+      allow update: if isAdmin() && resource.data.status == 'open' &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy','reviewNote']) &&
-        request.resource.data.status in ['reviewed','action_taken','dismissed'];
+        request.resource.data.status in ['reviewed','action_taken','dismissed'] &&
+        request.resource.data.reviewedAt is timestamp &&
+        request.resource.data.reviewedBy == request.auth.uid &&
+        request.resource.data.reviewNote is string &&
+        request.resource.data.reviewNote.size() >= 5 &&
+        request.resource.data.reviewNote.size() <= 1000;
       allow delete: if false;
     }
     match /applications/{applicationId} {
