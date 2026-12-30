@@ -157,6 +157,48 @@ describe('Firestore Security Rules', () => {
     await assertFails(setDoc(doc(employerDb, 'paymentReceipts', 'KS-2'), receipt));
   });
 
+  it('allows an admin to close a published job only with a reason and audit fields', async () => {
+    await seedPublishedJob('employer');
+    const adminDb = env.authenticatedContext('admin', { admin: true }).firestore();
+    await assertFails(updateDoc(doc(adminDb, 'jobs', 'published-job'), { status: 'closed' }));
+    await assertSucceeds(updateDoc(doc(adminDb, 'jobs', 'published-job'), {
+      status: 'closed', moderationReason: 'Suspicious recruitment details',
+      moderatedAt: new Date(), moderatedBy: 'admin'
+    }));
+    const employerDb = env.authenticatedContext('employer').firestore();
+    await assertFails(updateDoc(doc(employerDb, 'jobs', 'published-job'), {
+      status: 'closed', moderationReason: 'Trying to impersonate admin',
+      moderatedAt: new Date(), moderatedBy: 'admin'
+    }));
+  });
+
+  it('allows users to report published jobs and requires admin audit details to resolve reports', async () => {
+    await seedPublishedJob('employer');
+    const reporterDb = env.authenticatedContext('reporter').firestore();
+    const reportRef = doc(reporterDb, 'jobReports', 'report-1');
+    await assertSucceeds(setDoc(reportRef, {
+      jobId: 'published-job', reporterUid: 'reporter',
+      reason: 'Employer asks for money before interview',
+      status: 'open', createdAt: new Date()
+    }));
+    await assertFails(updateDoc(reportRef, {
+      status: 'dismissed', reviewedAt: new Date(),
+      reviewedBy: 'reporter', reviewNote: 'Not enough evidence'
+    }));
+    const adminDb = env.authenticatedContext('admin', { admin: true }).firestore();
+    await assertFails(updateDoc(doc(adminDb, 'jobReports', 'report-1'), {
+      status: 'action_taken', reviewedAt: new Date(), reviewedBy: 'admin'
+    }));
+    await assertSucceeds(updateDoc(doc(adminDb, 'jobReports', 'report-1'), {
+      status: 'action_taken', reviewedAt: new Date(),
+      reviewedBy: 'admin', reviewNote: 'Reported employer and closed the listing'
+    }));
+    await assertFails(updateDoc(doc(adminDb, 'jobReports', 'report-1'), {
+      status: 'dismissed', reviewedAt: new Date(),
+      reviewedBy: 'admin', reviewNote: 'Trying to change a completed review'
+    }));
+  });
+
   it('allows a signed-in worker to apply to a published job but not their own job', async () => {
     await seedPublishedJob('employer');
     const workerDb = env.authenticatedContext('worker').firestore();
